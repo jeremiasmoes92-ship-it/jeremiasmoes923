@@ -1,1 +1,140 @@
-<h1>jeremiasmoes923</h1>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Simuladores interactivos de triángulo de Pascal, ley de Ohm y conversión de temperatura.">
+  <meta name="theme-color" content="#10131d">
+  <title>Simuladores de ciencias y matemáticas</title>
+  <style>
+    :root{color-scheme:dark;--bg:#10131d;--surface:#191e2b;--panel:#f0f5ff;--yellow:#ffd84d;--yellow-pale:#fff2ba;--ink:#172033;--muted:#aab4c8;--border:rgba(255,255,255,.1);--shadow:0 18px 45px rgba(0,0,0,.22)}
+    *{box-sizing:border-box}body{min-width:320px;min-height:100vh;margin:0;padding:40px 22px 48px;background:radial-gradient(ellipse at 50% 0%,rgba(86,101,160,.2),transparent 48%),var(--bg);color:#fff;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    .wrap{width:min(1120px,100%);margin:auto}.hero{text-align:center;margin:14px auto 34px}.badge{display:inline-block;padding:8px 13px;border:1px solid var(--border);border-radius:999px;background:#ffffff0d;color:var(--yellow);font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}h1{margin:16px 0 10px;font-size:clamp(2rem,5vw,3.55rem);letter-spacing:-.05em;line-height:1.04}.hero p{max-width:640px;margin:auto;color:var(--muted);font-size:1.05rem;line-height:1.65}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}.card{overflow:hidden;border:1px solid var(--border);border-radius:20px;background:var(--surface);box-shadow:var(--shadow)}.card-head{min-height:82px;display:flex;align-items:center;gap:13px;padding:17px 20px;background:var(--yellow);color:var(--ink)}.icon{width:43px;height:43px;display:grid;place-items:center;flex:none;border-radius:13px;background:#17203315;font-size:1.35rem;font-weight:900}.card h2{margin:0;font-size:1.25rem;letter-spacing:-.03em}.card-body{height:calc(100% - 82px);padding:21px;color:var(--ink);background:var(--panel)}.desc{min-height:48px;margin:0 0 18px;color:#4a5870;line-height:1.55}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:.9rem;font-weight:750}.control{width:100%;min-height:46px;padding:10px 12px;border:1px solid #cbd4e2;border-radius:11px;background:white;color:var(--ink);font:inherit}.control:focus{outline:3px solid #ffda5a80;border-color:#967700}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{width:100%;min-height:46px;margin-top:8px;padding:11px 15px;border:0;border-radius:11px;background:#202b3e;color:white;font:inherit;font-weight:800;cursor:pointer;transition:transform .15s,background .15s}.btn:hover{transform:translateY(-1px);background:#344563}.btn:focus-visible{outline:3px solid #bb8b00;outline-offset:3px}.result{min-height:53px;margin-top:14px;padding:14px;border:1px solid #e8c853;border-radius:12px;background:var(--yellow-pale);color:#202b3e;font-weight:800;line-height:1.45;overflow-wrap:anywhere}.result:empty{display:none}.hint{margin:11px 0 0;color:#58657a;font-size:.84rem;line-height:1.5}.triangle{display:grid;justify-items:center;gap:4px;max-height:160px;overflow:auto;margin:15px 0;padding:12px;border-radius:12px;background:#e4ebf6}.triangle-row{display:flex;justify-content:center;gap:clamp(8px,2vw,17px);font-size:.9rem;font-weight:800;color:#263650}.triangle-row span{min-width:20px;text-align:center}.formula{margin:14px 0;padding:12px;border-radius:12px;background:#fff2ba;text-align:center;color:#38445a;font-weight:750}.footer{margin-top:27px;color:var(--muted);font-size:.88rem;text-align:center}.error{color:#9e2525!important;background:#fff0ee!important;border-color:#e7aaa4!important}
+    @media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card:last-child{grid-column:1/-1}.card:last-child .card-body{height:auto}.card:last-child .row{grid-template-columns:repeat(3,1fr)}}
+    @media(max-width:620px){body{padding:28px 15px 34px}.hero{margin:4px auto 25px}.grid{grid-template-columns:1fr;gap:14px}.card:last-child{grid-column:auto}.card:last-child .row{grid-template-columns:1fr}.card-body{height:auto;padding:18px}.desc{min-height:0}.card-head{min-height:74px}.card h2{font-size:1.18rem}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <span class="badge">Aprende haciendo</span>
+      <h1>Simuladores interactivos</h1>
+      <p>Explora conceptos de matemáticas y ciencias: calcula coeficientes de Pascal, resuelve la ley de Ohm y convierte temperaturas.</p>
+    </header>
+    <section class="grid" aria-label="Simuladores educativos">
+      <article class="card">
+        <header class="card-head"><span class="icon" aria-hidden="true">△</span><h2>Triángulo de Pascal</h2></header>
+        <div class="card-body">
+          <p class="desc">Genera las primeras filas y consulta cualquier coeficiente binomial.</p>
+          <div class="row">
+            <div class="field"><label for="pascal-n">Fila n (0–30)</label><input class="control" id="pascal-n" type="number" min="0" max="30" step="1" value="6"></div>
+            <div class="field"><label for="pascal-k">Posición k</label><input class="control" id="pascal-k" type="number" min="0" max="30" step="1" value="3"></div>
+          </div>
+          <button class="btn" id="pascal-btn" type="button">Calcular coeficiente</button>
+          <div class="result" id="pascal-result" aria-live="polite"></div>
+          <div class="triangle" id="pascal-triangle" aria-label="Filas del triángulo de Pascal"></div>
+          <p class="hint">Usamos C(n, k) = n! / (k! · (n − k)!). La primera fila es n = 0.</p>
+        </div>
+      </article>
+      <article class="card">
+        <header class="card-head"><span class="icon" aria-hidden="true">ϟ</span><h2>Ley de Ohm</h2></header>
+        <div class="card-body">
+          <p class="desc">Introduce dos valores conocidos para calcular el tercero.</p>
+          <div class="field"><label for="voltaje">Voltaje (V)</label><input class="control" id="voltaje" type="number" min="0" step="any" placeholder="p. ej., 12"></div>
+          <div class="field"><label for="corriente">Corriente (A)</label><input class="control" id="corriente" type="number" min="0" step="any" placeholder="p. ej., 2"></div>
+          <div class="field"><label for="resistencia">Resistencia (Ω)</label><input class="control" id="resistencia" type="number" min="0" step="any" placeholder="p. ej., 6"></div>
+          <button class="btn" id="ohm-btn" type="button">Resolver circuito</button>
+          <div class="result" id="ohm-result" aria-live="polite"></div>
+          <p class="hint">Fórmula: V = I × R. Deja vacío el valor que quieras calcular; introduce exactamente dos.</p>
+        </div>
+      </article>
+      <article class="card">
+        <header class="card-head"><span class="icon" aria-hidden="true">°</span><h2>Temperatura</h2></header>
+        <div class="card-body">
+          <p class="desc">Convierte entre grados Celsius, Fahrenheit y Kelvin.</p>
+          <div class="field"><label for="temp-value">Valor</label><input class="control" id="temp-value" type="number" step="any" value="25"></div>
+          <div class="row">
+            <div class="field"><label for="temp-from">De</label><select class="control" id="temp-from"><option value="C">Celsius (°C)</option><option value="F">Fahrenheit (°F)</option><option value="K">Kelvin (K)</option></select></div>
+            <div class="field"><label for="temp-to">A</label><select class="control" id="temp-to"><option value="F">Fahrenheit (°F)</option><option value="C">Celsius (°C)</option><option value="K">Kelvin (K)</option></select></div>
+          </div>
+          <button class="btn" id="temp-btn" type="button">Convertir temperatura</button>
+          <div class="result" id="temp-result" aria-live="polite"></div>
+          <p class="hint">Kelvin no puede ser menor que cero absoluto (0 K = −273,15 °C).</p>
+        </div>
+      </article>
+    </section>
+    <footer class="footer">Simuladores educativos · Hecho para aprender</footer>
+  </main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const format = (number) => new Intl.NumberFormat('es-ES', { maximumFractionDigits: 8 }).format(number);
+  function showResult(element, message, isError = false) { element.textContent = message; element.classList.toggle('error', isError); }
+
+  function pascal() {
+    const n = Number($('pascal-n').value);
+    const k = Number($('pascal-k').value);
+    const result = $('pascal-result');
+    if (!Number.isInteger(n) || n < 0 || n > 30 || !Number.isInteger(k) || k < 0 || k > n) {
+      showResult(result, 'Introduce una fila entre 0 y 30 y una posición k entre 0 y n.', true);
+      $('pascal-triangle').replaceChildren();
+      return;
+    }
+    let coefficient = 1n;
+    for (let i = 1; i <= Math.min(k, n - k); i++) coefficient = coefficient * BigInt(n - i + 1) / BigInt(i);
+    showResult(result, `C(${n}, ${k}) = ${coefficient.toString()}`);
+    const triangle = $('pascal-triangle');
+    triangle.replaceChildren();
+    for (let row = 0; row <= Math.min(n, 9); row++) {
+      const line = document.createElement('div');
+      line.className = 'triangle-row';
+      let value = 1n;
+      for (let col = 0; col <= row; col++) {
+        const cell = document.createElement('span');
+        cell.textContent = value.toString();
+        line.append(cell);
+        value = value * BigInt(row - col) / BigInt(col + 1);
+      }
+      triangle.append(line);
+    }
+  }
+  $('pascal-btn').addEventListener('click', pascal);
+  $('pascal-n').addEventListener('input', () => { $('pascal-k').max = $('pascal-n').value || '30'; });
+
+  $('ohm-btn').addEventListener('click', () => {
+    const ids = ['voltaje', 'corriente', 'resistencia'];
+    const values = ids.map(id => $(id).value.trim() === '' ? null : Number($(id).value));
+    const result = $('ohm-result');
+    if (values.filter(v => v !== null).length !== 2 || values.some(v => v !== null && (!Number.isFinite(v) || v < 0))) {
+      showResult(result, 'Introduce exactamente dos valores numéricos no negativos y deja el tercero vacío.', true);
+      return;
+    }
+    const [v, i, r] = values;
+    if (v === null) {
+      if (i === 0 || r === 0) return showResult(result, 'Para calcular el voltaje, corriente y resistencia deben ser mayores que cero.', true);
+      const answer = i * r; $('voltaje').value = format(answer); showResult(result, `Voltaje: ${format(answer)} V`);
+    } else if (i === null) {
+      if (r === 0) return showResult(result, 'La resistencia debe ser mayor que cero para calcular la corriente.', true);
+      const answer = v / r; $('corriente').value = format(answer); showResult(result, `Corriente: ${format(answer)} A`);
+    } else {
+      if (i === 0) return showResult(result, 'La corriente debe ser mayor que cero para calcular la resistencia.', true);
+      const answer = v / i; $('resistencia').value = format(answer); showResult(result, `Resistencia: ${format(answer)} Ω`);
+    }
+  });
+
+  $('temp-btn').addEventListener('click', () => {
+    const value = Number($('temp-value').value);
+    const from = $('temp-from').value;
+    const to = $('temp-to').value;
+    const result = $('temp-result');
+    if ($('temp-value').value.trim() === '' || !Number.isFinite(value)) return showResult(result, 'Introduce un valor de temperatura válido.', true);
+    const celsius = from === 'C' ? value : from === 'F' ? (value - 32) * 5 / 9 : value - 273.15;
+    if (from === 'K' && value < 0) return showResult(result, 'Kelvin no puede ser menor que 0 K.', true);
+    if (celsius < -273.15) return showResult(result, 'La temperatura no puede ser inferior al cero absoluto.', true);
+    const answer = to === 'C' ? celsius : to === 'F' ? celsius * 9 / 5 + 32 : celsius + 273.15;
+    const units = { C: '°C', F: '°F', K: 'K' };
+    showResult(result, `${format(value)} ${units[from]} = ${format(answer)} ${units[to]}`);
+  });
+  pascal();
+</script>
+</body>
+</html>
