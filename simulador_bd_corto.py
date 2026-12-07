@@ -1,235 +1,482 @@
-import json
-import tkinter as tk
-from tkinter import ttk, messagebox, simpledialog, filedialog
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="Infografía con ejercicios de programación: triángulo de Pascal, ley de Ohm y conversión de temperatura."
+  >
+  <title>Ejercicios de programación</title>
 
-TIPOS = {"INT": int, "FLOAT": float, "TEXT": str}
+  <style>
+    :root {
+      color-scheme: dark;
+      --fondo: #10131d;
+      --superficie: #191e2b;
+      --panel: #f0f5ff;
+      --amarillo: #ffd84d;
+      --amarillo-claro: #fff0ae;
+      --texto: #172033;
+      --texto-secundario: #aab4c8;
+      --borde: rgba(255, 255, 255, 0.1);
+      --sombra: 0 18px 45px rgba(0, 0, 0, 0.22);
+    }
 
-# Base de datos en memoria: {tabla: {"cols": [[nombre, tipo], ...], "filas": [[...], ...]}}
-# La primera columna es la llave primaria (no se puede repetir).
-datos = {"alumnos": {
-    "cols": [["id", "INT"], ["nombre", "TEXT"], ["carrera", "TEXT"], ["promedio", "FLOAT"]],
-    "filas": [[1, "Ana", "Sistemas", 9.5], [2, "Luis", "Industrial", 8.2], [3, "Eva", "Civil", 9.1]]}}
-entradas = []
+    * {
+      box-sizing: border-box;
+    }
 
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      padding: 48px 24px 64px;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(86, 101, 160, 0.18), transparent 48%),
+        var(--fondo);
+      color: #fff;
+      font-family: Arial, Helvetica, sans-serif;
+    }
 
-def convertir(v, tipo, pk=False):
-    v = v.strip()
-    if v == "":
-        if pk:
-            raise ValueError("La primera columna (llave primaria) es obligatoria")
-        return None
-    try:
-        return TIPOS[tipo](v)
-    except ValueError:
-        raise ValueError(f"'{v}' no es válido para el tipo {tipo}")
+    .contenedor {
+      width: min(1320px, 100%);
+      margin: 0 auto;
+    }
 
+    .encabezado {
+      margin-bottom: 38px;
+      text-align: center;
+    }
 
-def actual():
-    return datos[combo.get()]
+    .etiqueta {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 8px 13px;
+      border: 1px solid var(--borde);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--amarillo);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
 
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.6rem);
+      letter-spacing: -0.045em;
+    }
 
-def mostrar():
-    t = actual()
-    f = busq.get().lower()
-    tree.delete(*tree.get_children())
-    for i, fila in enumerate(t["filas"]):
-        texto = " ".join("" if x is None else str(x) for x in fila).lower()
-        if f in texto:
-            tree.insert("", "end", iid=str(i), values=["" if x is None else x for x in fila])
+    .introduccion {
+      max-width: 620px;
+      margin: 14px auto 0;
+      color: var(--texto-secundario);
+      font-size: 1.05rem;
+      line-height: 1.7;
+    }
 
+    .rejilla {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+      align-items: stretch;
+    }
 
-def sugerir_id():
-    t = actual()
-    entradas[0].delete(0, "end")
-    if t["cols"][0][1] == "INT":
-        entradas[0].insert(0, max((r[0] for r in t["filas"]), default=0) + 1)
-    entradas[1 if len(entradas) > 1 else 0].focus()
+    .tarjeta {
+      overflow: hidden;
+      border: 1px solid var(--borde);
+      border-radius: 22px;
+      background: var(--superficie);
+      box-shadow: var(--sombra);
+    }
 
+    .tarjeta-encabezado {
+      min-height: 96px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 20px 24px;
+      background: var(--amarillo);
+      color: var(--texto);
+    }
 
-def cambiar_tabla(_=None):
-    t = actual()
-    nombres = [c[0] for c in t["cols"]]
-    tree["columns"] = nombres
-    for n in nombres:
-        tree.heading(n, text=n)
-        tree.column(n, width=130, anchor="w")
-    for w in form.winfo_children():
-        w.destroy()
-    entradas.clear()
-    for i, (n, tp) in enumerate(t["cols"]):
-        ttk.Label(form, text=f"{n} ({tp})").grid(row=0, column=i, padx=3)
-        e = ttk.Entry(form, width=16)
-        e.grid(row=1, column=i, padx=3, pady=3)
-        e.bind("<Return>", agregar)
-        entradas.append(e)
-    ttk.Button(form, text="Agregar", command=agregar).grid(row=1, column=len(entradas), padx=6)
-    sugerir_id()
-    mostrar()
+    .icono {
+      width: 46px;
+      height: 46px;
+      flex: 0 0 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: rgba(23, 32, 51, 0.1);
+      font-size: 1.4rem;
+      font-weight: 800;
+    }
 
+    .tarjeta-encabezado h2 {
+      margin: 0;
+      font-size: clamp(1.15rem, 2vw, 1.55rem);
+      letter-spacing: -0.03em;
+    }
 
-def agregar(_=None):
-    t = actual()
-    try:
-        fila = [convertir(e.get(), tp, i == 0) for i, (e, (n, tp)) in enumerate(zip(entradas, t["cols"]))]
-    except ValueError as err:
-        return messagebox.showerror("Error", err)
-    if any(r[0] == fila[0] for r in t["filas"]):
-        return messagebox.showerror("Error", f"Ya existe {t['cols'][0][0]} = {fila[0]}")
-    t["filas"].append(fila)
-    for e in entradas:
-        e.delete(0, "end")
-    sugerir_id()
-    mostrar()
+    .tarjeta-cuerpo {
+      padding: 24px;
+      color: var(--texto);
+      background: var(--panel);
+    }
 
+    .descripcion {
+      min-height: 48px;
+      margin: 0 0 20px;
+      color: #4a5870;
+      line-height: 1.55;
+    }
 
-def eliminar(_=None):
-    sel = tree.selection()
-    if not sel:
-        return messagebox.showinfo("Eliminar", "Selecciona una o más filas de la tabla")
-    if messagebox.askyesno("Eliminar", f"¿Eliminar {len(sel)} fila(s)?"):
-        t = actual()
-        for i in sorted(map(int, sel), reverse=True):
-            del t["filas"][i]
-        sugerir_id()
-        mostrar()
+    .seccion-titulo {
+      margin: 22px 0 12px;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
 
+    /* Triángulo de Pascal */
+    .triangulo-pascal {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      min-height: 206px;
+      padding: 12px 0 18px;
+    }
 
-def editar(ev):
-    """Doble clic en una celda para editarla directamente."""
-    if tree.identify_region(ev.x, ev.y) != "cell":
-        return
-    iid, c = tree.identify_row(ev.y), tree.identify_column(ev.x)
-    col = int(c[1:]) - 1
-    x, y, w, h = tree.bbox(iid, c)
-    t = actual()
-    fila = t["filas"][int(iid)]
-    e = ttk.Entry(tree)
-    e.place(x=x, y=y, width=w, height=h)
-    e.insert(0, "" if fila[col] is None else fila[col])
-    e.focus()
-    e.select_range(0, "end")
+    .fila-pascal {
+      display: flex;
+      justify-content: center;
+      gap: clamp(10px, 2vw, 22px);
+    }
 
-    def cerrar(_=None):
-        try:
-            e.destroy()
-        except tk.TclError:
-            pass
+    .numero-pascal {
+      min-width: 26px;
+      color: #263650;
+      font-size: 1.08rem;
+      font-weight: 800;
+      text-align: center;
+    }
 
-    def guardar_celda(_=None):
-        try:
-            v = convertir(e.get(), t["cols"][col][1], col == 0)
-            if col == 0 and any(r[0] == v for r in t["filas"] if r is not fila):
-                raise ValueError(f"Ya existe {t['cols'][0][0]} = {v}")
-        except ValueError as err:
-            return messagebox.showerror("Error", err)
-        fila[col] = v
-        cerrar()
-        mostrar()
+    .puntos {
+      color: #69758a;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+    }
 
-    e.bind("<Return>", guardar_celda)
-    e.bind("<Escape>", cerrar)
-    e.bind("<FocusOut>", cerrar)
+    .formula {
+      padding: 16px;
+      border: 1px solid #e8c853;
+      border-radius: 14px;
+      background: var(--amarillo-claro);
+      text-align: center;
+    }
 
+    .formula-etiqueta {
+      display: block;
+      margin-bottom: 10px;
+      color: #65541d;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-align: left;
+      text-transform: uppercase;
+    }
 
-def nueva_tabla():
-    nombre = simpledialog.askstring("Nueva tabla", "Nombre de la tabla:")
-    if not nombre:
-        return
-    nombre = nombre.strip()
-    if nombre in datos:
-        return messagebox.showerror("Error", "Esa tabla ya existe")
-    txt = simpledialog.askstring(
-        "Columnas", "Columnas separadas por coma (tipos: INT, FLOAT, TEXT).\n"
-        "La primera es la llave primaria.\nEjemplo: id INT, producto TEXT, precio FLOAT")
-    if not txt:
-        return
-    try:
-        cols = []
-        for p in txt.split(","):
-            n, tp = p.split()
-            tp = tp.upper()
-            if tp not in TIPOS or n in [c[0] for c in cols]:
-                raise ValueError
-            cols.append([n, tp])
-    except ValueError:
-        return messagebox.showerror("Error", "Formato inválido. Ejemplo: id INT, nombre TEXT, precio FLOAT")
-    datos[nombre] = {"cols": cols, "filas": []}
-    combo["values"] = list(datos)
-    combo.set(nombre)
-    cambiar_tabla()
+    .fraccion {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      color: #202b3e;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.28rem;
+      font-weight: 700;
+    }
 
+    .fraccion .numerador {
+      padding: 0 12px 5px;
+      border-bottom: 2px solid currentColor;
+    }
 
-def borrar_tabla():
-    if len(datos) == 1:
-        return messagebox.showinfo("Aviso", "Debe quedar al menos una tabla")
-    if messagebox.askyesno("Eliminar tabla", f"¿Eliminar la tabla '{combo.get()}' completa?"):
-        del datos[combo.get()]
-        combo["values"] = list(datos)
-        combo.set(list(datos)[0])
-        cambiar_tabla()
+    .fraccion .denominador {
+      padding-top: 5px;
+      font-size: 1rem;
+    }
 
+    /* Triángulo de la ley de Ohm */
+    .ohm-figura {
+      display: block;
+      width: min(100%, 290px);
+      height: auto;
+      margin: 0 auto 18px;
+    }
 
-def guardar():
-    ruta = filedialog.asksaveasfilename(defaultextension=".json", filetypes=[("JSON", "*.json")])
-    if ruta:
-        with open(ruta, "w", encoding="utf-8") as f:
-            json.dump(datos, f, indent=2, ensure_ascii=False)
+    .formulas-ohm {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
 
+    .formula-ohm {
+      padding: 12px 6px;
+      border: 1px solid #e8c853;
+      border-radius: 12px;
+      background: var(--amarillo-claro);
+      color: #202b3e;
+      font-size: clamp(0.82rem, 1.4vw, 1rem);
+      font-weight: 800;
+      text-align: center;
+      white-space: nowrap;
+    }
 
-def cargar():
-    ruta = filedialog.askopenfilename(filetypes=[("JSON", "*.json")])
-    if ruta:
-        try:
-            with open(ruta, encoding="utf-8") as f:
-                nuevo = json.load(f)
-            if not nuevo:
-                raise ValueError("archivo vacío")
-        except Exception as err:
-            return messagebox.showerror("Error", f"No se pudo cargar: {err}")
-        datos.clear()
-        datos.update(nuevo)
-        combo["values"] = list(datos)
-        combo.set(list(datos)[0])
-        cambiar_tabla()
+    /* Conversión de temperatura */
+    .lista-temperaturas {
+      display: grid;
+      gap: 12px;
+    }
 
+    .formula-temperatura {
+      padding: 18px 12px;
+      border: 1px solid #e8c853;
+      border-radius: 14px;
+      background: var(--amarillo-claro);
+      color: #202b3e;
+      font-size: clamp(0.95rem, 1.6vw, 1.12rem);
+      font-weight: 800;
+      text-align: center;
+    }
 
-# ----------------------------- Interfaz -----------------------------
-root = tk.Tk()
-root.title("Simulador de Base de Datos")
-root.geometry("900x560")
+    .pasos {
+      display: grid;
+      gap: 11px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: paso;
+    }
 
-top = ttk.Frame(root, padding=6)
-top.pack(fill="x")
-ttk.Label(top, text="Tabla:").pack(side="left")
-combo = ttk.Combobox(top, values=list(datos), state="readonly", width=16)
-combo.pack(side="left", padx=4)
-combo.bind("<<ComboboxSelected>>", cambiar_tabla)
-for txt, cmd in [("Nueva tabla", nueva_tabla), ("Eliminar tabla", borrar_tabla),
-                 ("Guardar", guardar), ("Cargar", cargar)]:
-    ttk.Button(top, text=txt, command=cmd).pack(side="left", padx=2)
-busq = tk.StringVar()
-busq.trace_add("write", lambda *a: mostrar())
-ttk.Entry(top, textvariable=busq, width=18).pack(side="right")
-ttk.Label(top, text="Buscar:").pack(side="right", padx=4)
+    .pasos li {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      align-items: start;
+      color: #33425a;
+      line-height: 1.5;
+      counter-increment: paso;
+    }
 
-form = ttk.LabelFrame(root, text="Nuevo registro (llena las casillas y pulsa Enter o Agregar)", padding=6)
-form.pack(fill="x", padx=6)
+    .pasos li::before {
+      content: counter(paso);
+      width: 26px;
+      height: 26px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #202b3e;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
 
-marco = ttk.Frame(root)
-marco.pack(fill="both", expand=True, padx=6, pady=6)
-tree = ttk.Treeview(marco, show="headings", selectmode="extended")
-sb = ttk.Scrollbar(marco, orient="vertical", command=tree.yview)
-tree.configure(yscrollcommand=sb.set)
-sb.pack(side="right", fill="y")
-tree.pack(fill="both", expand=True)
-tree.bind("<Double-1>", editar)
-tree.bind("<Delete>", eliminar)
+    .pie {
+      margin-top: 28px;
+      color: var(--texto-secundario);
+      font-size: 0.9rem;
+      text-align: center;
+    }
 
-pie = ttk.Frame(root, padding=(6, 0, 6, 6))
-pie.pack(fill="x")
-ttk.Button(pie, text="Eliminar fila seleccionada", command=eliminar).pack(side="left")
-ttk.Label(pie, text="  Doble clic en una celda para editarla.", foreground="#555").pack(side="left")
+    @media (max-width: 980px) {
+      .rejilla {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
 
-combo.set("alumnos")
-cambiar_tabla()
-root.mainloop()
+      .tarjeta:last-child {
+        grid-column: 1 / -1;
+      }
+
+      .tarjeta:last-child .lista-temperaturas {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 32px 16px 40px;
+      }
+
+      .encabezado {
+        margin-bottom: 26px;
+      }
+
+      .rejilla {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .tarjeta:last-child {
+        grid-column: auto;
+      }
+
+      .tarjeta:last-child .lista-temperaturas {
+        grid-template-columns: 1fr;
+      }
+
+      .tarjeta-encabezado {
+        min-height: 82px;
+        padding: 16px 20px;
+      }
+
+      .tarjeta-cuerpo {
+        padding: 20px;
+      }
+
+      .descripcion {
+        min-height: auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="contenedor">
+    <header class="encabezado">
+      <span class="etiqueta">Guía visual de conceptos</span>
+      <h1>Ejercicios de programación</h1>
+      <p class="introduccion">
+        Tres conceptos matemáticos y científicos explicados con sus fórmulas
+        y procedimientos.
+      </p>
+    </header>
+
+    <section class="rejilla" aria-label="Ejercicios de programación">
+      <article class="tarjeta">
+        <header class="tarjeta-encabezado">
+          <span class="icono" aria-hidden="true">△</span>
+          <h2>Triángulo de Pascal</h2>
+        </header>
+
+        <div class="tarjeta-cuerpo">
+          <p class="descripcion">
+            Sirve para obtener los coeficientes binomiales.
+          </p>
+
+          <div class="triangulo-pascal" aria-label="Primeras filas del triángulo de Pascal">
+            <div class="fila-pascal"><span class="numero-pascal">1</span></div>
+            <div class="fila-pascal">
+              <span class="numero-pascal">1</span><span class="numero-pascal">1</span>
+            </div>
+            <div class="fila-pascal">
+              <span class="numero-pascal">1</span><span class="numero-pascal">2</span><span class="numero-pascal">1</span>
+            </div>
+            <div class="fila-pascal">
+              <span class="numero-pascal">1</span><span class="numero-pascal">3</span><span class="numero-pascal">3</span><span class="numero-pascal">1</span>
+            </div>
+            <div class="fila-pascal">
+              <span class="numero-pascal">1</span><span class="numero-pascal">4</span><span class="numero-pascal">6</span><span class="numero-pascal">4</span><span class="numero-pascal">1</span>
+            </div>
+            <div class="fila-pascal">
+              <span class="numero-pascal">1</span><span class="numero-pascal">5</span><span class="numero-pascal">10</span><span class="numero-pascal">10</span><span class="numero-pascal">5</span><span class="numero-pascal">1</span>
+            </div>
+            <span class="puntos" aria-hidden="true">···</span>
+          </div>
+
+          <div class="formula">
+            <span class="formula-etiqueta">Fórmula</span>
+            <span class="fraccion" aria-label="n factorial dividido entre k factorial por n menos k factorial">
+              <span class="numerador">n!</span>
+              <span class="denominador">k!(n − k)!</span>
+            </span>
+          </div>
+
+          <h3 class="seccion-titulo">Procedimiento</h3>
+          <ol class="pasos">
+            <li>Identifica <strong>n</strong> y <strong>k</strong>.</li>
+            <li>Aplica la fórmula.</li>
+            <li>Calcula el resultado.</li>
+          </ol>
+        </div>
+      </article>
+
+      <article class="tarjeta">
+        <header class="tarjeta-encabezado">
+          <span class="icono" aria-hidden="true">ϟ</span>
+          <h2>Ley de Ohm</h2>
+        </header>
+
+        <div class="tarjeta-cuerpo">
+          <p class="descripcion">
+            Relaciona el voltaje, la corriente y la resistencia de un circuito.
+          </p>
+
+          <svg
+            class="ohm-figura"
+            viewBox="0 0 300 250"
+            role="img"
+            aria-labelledby="titulo-ohm descripcion-ohm"
+          >
+            <title id="titulo-ohm">Triángulo de la ley de Ohm</title>
+            <desc id="descripcion-ohm">V ocupa la parte superior; I y R, la parte inferior.</desc>
+            <path d="M150 14 L285 224 H15 Z" fill="#ffdf69" stroke="#202b3e" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M73 135 H227 M150 135 V224" fill="none" stroke="#202b3e" stroke-width="5"/>
+            <text x="150" y="106" text-anchor="middle" fill="#202b3e" font-size="54" font-weight="700" font-family="Arial, sans-serif">V</text>
+            <text x="105" y="195" text-anchor="middle" fill="#202b3e" font-size="48" font-weight="700" font-family="Arial, sans-serif">I</text>
+            <text x="195" y="195" text-anchor="middle" fill="#202b3e" font-size="48" font-weight="700" font-family="Arial, sans-serif">R</text>
+          </svg>
+
+          <div class="formula">
+            <span class="formula-etiqueta">Fórmulas</span>
+            <div class="formulas-ohm">
+              <span class="formula-ohm">V = I · R</span>
+              <span class="formula-ohm">I = V / R</span>
+              <span class="formula-ohm">R = V / I</span>
+            </div>
+          </div>
+
+          <h3 class="seccion-titulo">Procedimiento</h3>
+          <ol class="pasos">
+            <li>Usa la fórmula según lo que busques.</li>
+            <li>Sustituye los valores.</li>
+            <li>Realiza el cálculo.</li>
+          </ol>
+        </div>
+      </article>
+
+      <article class="tarjeta">
+        <header class="tarjeta-encabezado">
+          <span class="icono" aria-hidden="true">°</span>
+          <h2>Temperatura</h2>
+        </header>
+
+        <div class="tarjeta-cuerpo">
+          <p class="descripcion">
+            Convierte valores entre grados Celsius, Fahrenheit y Kelvin.
+          </p>
+
+          <div class="lista-temperaturas">
+            <div class="formula-temperatura">°F = (°C × 9/5) + 32</div>
+            <div class="formula-temperatura">°C = (°F − 32) × 5/9</div>
+            <div class="formula-temperatura">K = °C + 273.15</div>
+          </div>
+
+          <h3 class="seccion-titulo">Procedimiento</h3>
+          <ol class="pasos">
+            <li>Usa la fórmula correcta según la conversión.</li>
+            <li>Sustituye el valor.</li>
+            <li>Calcula el resultado.</li>
+          </ol>
+        </div>
+      </article>
+    </section>
+
+    <footer class="pie">
+      Infografía educativa · Ejercicios de programación
+    </footer>
+  </main>
+</body>
+</html>
